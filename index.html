@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINDER:// — QR Code Generator</title>
+<meta name="description" content="A free, private QR code generator. Custom colors, logo embedding, PNG/SVG export. Nothing you type ever leaves your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+<style>
+  :root{
+    --ink:#14212B;
+    --ink-soft:#4B5C6B;
+    --paper:#EAE6D9;
+    --paper-hi:#F4F1E7;
+    --paper-line:#C9C2AC;
+    --signal:#FF5A36;
+    --cyan:#0EA5C4;
+    --card:#FBF9F3;
+    --radius:4px;
+    --border: 1.5px solid var(--ink);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 28px);
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+
+  header.top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:16px;flex-wrap:wrap;
+    border-bottom: var(--border);
+    padding-bottom:16px;
+    margin-bottom:28px;
+  }
+  .wordmark{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:-0.01em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .wordmark .finder-mini{width:20px;height:20px;flex:none;}
+  .tagline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    max-width:360px;
+    text-align:right;
+    line-height:1.5;
+  }
+  @media (max-width:640px){ .tagline{text-align:left;} }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--card);
+    border: var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin:0 0 18px;
+    padding-bottom:10px;
+    border-bottom:1px dashed var(--paper-line);
+  }
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text], select, textarea{
+    width:100%;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14.5px;
+    padding:9px 10px;
+    border: var(--border);
+    border-radius:2px;
+    background:var(--paper-hi);
+    color:var(--ink);
+  }
+  input[type=text]:focus, select:focus, textarea:focus, button:focus-visible{
+    outline: 2px solid var(--cyan);
+    outline-offset: 1px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .color-field{display:flex;align-items:center;gap:10px;border:var(--border);border-radius:2px;background:var(--paper-hi);padding:6px 10px;}
+  .color-field input[type=color]{width:30px;height:30px;border:none;background:none;padding:0;cursor:pointer;}
+  .color-field code{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .swatches{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .swatch-btn{
+    border: var(--border);
+    background:none;
+    padding:5px 9px;
+    border-radius:2px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .swatch-btn .dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);display:inline-block;}
+  .swatch-btn:hover{background:var(--paper-hi);}
+
+  .slider-row{display:flex;align-items:center;gap:10px;}
+  .slider-row input[type=range]{flex:1;}
+  .slider-row output{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);min-width:40px;text-align:right;}
+
+  .logo-drop{
+    border:1.5px dashed var(--ink-soft);
+    border-radius:2px;
+    padding:14px;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    background:var(--paper-hi);
+  }
+  .logo-drop:hover{border-color:var(--ink);color:var(--ink);}
+  .logo-preview{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .logo-preview img{width:36px;height:36px;object-fit:contain;border:var(--border);border-radius:2px;background:#fff;}
+  .logo-preview button{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    border:var(--border);background:none;padding:5px 8px;border-radius:2px;cursor:pointer;
+  }
+  .hint{font-size:11px;color:var(--ink-soft);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+  .hint.warn{color:var(--signal);}
+
+  /* Preview panel */
+  .preview-panel{
+    background:var(--card);
+    border: var(--border);
+    border-radius:var(--radius);
+    padding:26px;
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;gap:20px;
+  }
+  .finder-frame{
+    position:relative;
+    padding:34px;
+    background:repeating-linear-gradient(45deg, var(--paper-hi) 0 10px, var(--card) 10px 20px);
+    border:1px solid var(--paper-line);
+  }
+  #qr-output{
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .finder-mark{position:absolute;width:26px;height:26px;}
+  .finder-mark::before, .finder-mark::after{content:'';position:absolute;border:solid var(--ink);}
+  .finder-mark::before{inset:0;border-width:5px;}
+  .finder-mark::after{inset:9px;border-width:0;background:var(--ink);}
+  .finder-mark.tl{top:4px;left:4px;}
+  .finder-mark.tr{top:4px;right:4px;}
+  .finder-mark.bl{bottom:4px;left:4px;}
+
+  .downloads{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.02em;
+    padding:11px 18px;
+    border:var(--border);
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--paper-hi);
+    cursor:pointer;
+    transition: transform .08s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn.secondary{background:none;color:var(--ink);}
+  .btn.accent{background:var(--signal);border-color:var(--signal);color:#fff;}
+
+  .status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    max-width:280px;
+  }
+
+  footer{
+    margin-top:36px;
+    padding-top:16px;
+    border-top:1px dashed var(--paper-line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  footer a{color:var(--ink);}
+
+  @media (prefers-reduced-motion: reduce){
+    .btn{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="wordmark">
+      <svg class="finder-mini" viewBox="0 0 20 20"><rect x="0" y="0" width="20" height="20" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="6" y="6" width="8" height="8" fill="var(--ink)"/></svg>
+      FINDER://
+    </div>
+    <div class="tagline">A QR code generator that runs entirely in your browser.<br>No login. No upload. No tracking pixel watching you make a poster.</div>
+  </header>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <div class="panel">
+      <h2>01 · Encode</h2>
+      <div class="field">
+        <label for="data">Text or URL</label>
+        <textarea id="data" rows="2">https://example.com</textarea>
+      </div>
+
+      <h2 style="margin-top:26px;">02 · Style</h2>
+      <div class="field row2">
+        <div>
+          <label for="fg">Foreground</label>
+          <div class="color-field">
+            <input type="color" id="fg" value="#14212B">
+            <code id="fg-val">#14212B</code>
+          </div>
+        </div>
+        <div>
+          <label for="bg">Background</label>
+          <div class="color-field">
+            <input type="color" id="bg" value="#FBF9F3">
+            <code id="bg-val">#FBF9F3</code>
+          </div>
+        </div>
+      </div>
+      <div class="swatches">
+        <button class="swatch-btn" data-fg="#14212B" data-bg="#FBF9F3"><span class="dot" style="background:#14212B"></span>Ink / Paper</button>
+        <button class="swatch-btn" data-fg="#0B4A52" data-bg="#EAF6F5"><span class="dot" style="background:#0B4A52"></span>Teal / Mist</button>
+        <button class="swatch-btn" data-fg="#FF5A36" data-bg="#14212B"><span class="dot" style="background:#FF5A36"></span>Signal / Ink</button>
+        <button class="swatch-btn" data-fg="#14212B" data-bg="transparent"><span class="dot" style="background:transparent;border-style:dashed"></span>Transparent</button>
+      </div>
+
+      <div class="field" style="margin-top:18px;">
+        <label for="dotsType">Module shape</label>
+        <select id="dotsType">
+          <option value="square">Square (most reliable scan)</option>
+          <option value="rounded">Rounded</option>
+          <option value="dots">Dots</option>
+          <option value="classy">Classy</option>
+          <option value="classy-rounded">Classy rounded</option>
+          <option value="extra-rounded">Extra rounded</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cornerType">Corner anchor style</label>
+        <select id="cornerType">
+          <option value="square">Square</option>
+          <option value="dot">Dot</option>
+          <option value="extra-rounded">Rounded</option>
+        </select>
+      </div>
+
+      <h2 style="margin-top:26px;">03 · Logo (optional)</h2>
+      <div class="field">
+        <label for="logoInput" style="display:none;">Upload logo</label>
+        <div class="logo-drop" id="logoDrop">Click to add a logo — placed in the center</div>
+        <input type="file" id="logoInput" accept="image/*" style="display:none;">
+        <div class="logo-preview" id="logoPreview" style="display:none;">
+          <img id="logoImg" alt="Logo preview">
+          <span id="logoName" style="font-family:'IBM Plex Mono',monospace;font-size:12px;flex:1;"></span>
+          <button id="logoRemove">Remove</button>
+        </div>
+        <div class="hint" id="logoHint">Adding a logo raises error correction to keep the code scannable.</div>
+      </div>
+      <div class="field">
+        <label for="logoSize">Logo size <output id="logoSizeVal">40%</output></label>
+        <div class="slider-row">
+          <input type="range" id="logoSize" min="10" max="60" value="40">
+        </div>
+      </div>
+
+      <h2 style="margin-top:26px;">04 · Reliability</h2>
+      <div class="field">
+        <label for="ecLevel">Error correction</label>
+        <select id="ecLevel">
+          <option value="L">L — Low (up to 7% damage)</option>
+          <option value="M">M — Medium (15%)</option>
+          <option value="Q" selected>Q — Quartile (25%) — recommended with a logo</option>
+          <option value="H">H — High (30%) — best for damaged or printed codes</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="size">Output size <output id="sizeVal">600px</output></label>
+        <div class="slider-row">
+          <input type="range" id="size" min="200" max="1200" step="20" value="600">
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="finder-frame">
+        <div class="finder-mark tl"></div>
+        <div class="finder-mark tr"></div>
+        <div class="finder-mark bl"></div>
+        <div id="qr-output"></div>
+      </div>
+      <div class="downloads">
+        <button class="btn accent" id="dl-png">Download PNG</button>
+        <button class="btn secondary" id="dl-svg">Download SVG</button>
+        <button class="btn secondary" id="dl-jpg">Download JPG</button>
+      </div>
+      <div class="status" id="status">Scan this with your phone's camera to test it before you use it anywhere.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Built with a client-side QR library — your data never touches a server.</span>
+    <span>Deploy this file as-is on GitHub Pages, Netlify, or Vercel — free, static, done.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const dataEl = $('data'), fgEl = $('fg'), bgEl = $('bg'), fgVal = $('fg-val'), bgVal = $('bg-val');
+  const dotsTypeEl = $('dotsType'), cornerTypeEl = $('cornerType');
+  const logoInput = $('logoInput'), logoDrop = $('logoDrop'), logoPreview = $('logoPreview'), logoImg = $('logoImg'), logoName = $('logoName'), logoRemove = $('logoRemove');
+  const logoSizeEl = $('logoSize'), logoSizeVal = $('logoSizeVal');
+  const ecLevelEl = $('ecLevel'), sizeEl = $('size'), sizeVal = $('sizeVal');
+  const statusEl = $('status'), logoHint = $('logoHint');
+
+  let logoDataUrl = null;
+  let ecTouchedByUser = false;
+
+  const qrCode = new QRCodeStyling({
+    width: 300,
+    height: 300,
+    type: "svg",
+    data: dataEl.value || " ",
+    margin: 10,
+    qrOptions: { errorCorrectionLevel: "Q" },
+    dotsOptions: { color: fgEl.value, type: "square" },
+    backgroundOptions: { color: bgEl.value },
+    cornersSquareOptions: { color: fgEl.value, type: "square" },
+    cornersDotOptions: { color: fgEl.value, type: "square" },
+    imageOptions: { crossOrigin: "anonymous", margin: 6, imageSize: 0.4 }
+  });
+  qrCode.append(document.getElementById('qr-output'));
+
+  function currentOptions(){
+    const bgColor = bgEl.dataset.transparent === "1" ? "transparent" : bgEl.value;
+    const opts = {
+      width: parseInt(sizeEl.value,10),
+      height: parseInt(sizeEl.value,10),
+      data: dataEl.value.trim() || " ",
+      margin: 10,
+      qrOptions: { errorCorrectionLevel: ecLevelEl.value },
+      dotsOptions: { color: fgEl.value, type: dotsTypeEl.value },
+      backgroundOptions: { color: bgColor },
+      cornersSquareOptions: { color: fgEl.value, type: cornerTypeEl.value === "square" ? "square" : cornerTypeEl.value },
+      cornersDotOptions: { color: fgEl.value, type: cornerTypeEl.value === "square" ? "square" : cornerTypeEl.value },
+      imageOptions: { crossOrigin: "anonymous", margin: 6, imageSize: parseInt(logoSizeEl.value,10)/100 }
+    };
+    if (logoDataUrl) opts.image = logoDataUrl;
+    else opts.image = undefined;
+    return opts;
+  }
+
+  function refresh(){
+    qrCode.update(currentOptions());
+  }
+
+  // Text input
+  dataEl.addEventListener('input', refresh);
+
+  // Colors
+  function syncColorLabels(){
+    fgVal.textContent = fgEl.value.toUpperCase();
+    bgVal.textContent = bgEl.dataset.transparent === "1" ? "TRANSPARENT" : bgEl.value.toUpperCase();
+  }
+  fgEl.addEventListener('input', ()=>{ syncColorLabels(); refresh(); });
+  bgEl.addEventListener('input', ()=>{ bgEl.dataset.transparent = "0"; syncColorLabels(); refresh(); });
+
+  document.querySelectorAll('.swatch-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      fgEl.value = btn.dataset.fg;
+      if (btn.dataset.bg === "transparent"){
+        bgEl.dataset.transparent = "1";
+      } else {
+        bgEl.value = btn.dataset.bg;
+        bgEl.dataset.transparent = "0";
+      }
+      syncColorLabels();
+      refresh();
+    });
+  });
+
+  // Style selects
+  dotsTypeEl.addEventListener('change', refresh);
+  cornerTypeEl.addEventListener('change', refresh);
+
+  // Size slider
+  sizeEl.addEventListener('input', ()=>{ sizeVal.textContent = sizeEl.value + 'px'; refresh(); });
+
+  // Logo size slider
+  logoSizeEl.addEventListener('input', ()=>{ logoSizeVal.textContent = logoSizeEl.value + '%'; refresh(); });
+
+  // Error correction
+  ecLevelEl.addEventListener('change', ()=>{ ecTouchedByUser = true; refresh(); });
+
+  // Logo upload
+  logoDrop.addEventListener('click', ()=> logoInput.click());
+  logoInput.addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      logoDataUrl = ev.target.result;
+      logoImg.src = logoDataUrl;
+      logoName.textContent = file.name;
+      logoPreview.style.display = 'flex';
+      logoDrop.style.display = 'none';
+      if (!ecTouchedByUser && (ecLevelEl.value === 'L' || ecLevelEl.value === 'M')){
+        ecLevelEl.value = 'Q';
+      }
+      logoHint.textContent = 'Logo added — error correction bumped up to keep it scannable.';
+      refresh();
+    };
+    reader.readAsDataURL(file);
+  });
+  logoRemove.addEventListener('click', ()=>{
+    logoDataUrl = null;
+    logoInput.value = '';
+    logoPreview.style.display = 'none';
+    logoDrop.style.display = 'block';
+    logoHint.textContent = 'Adding a logo raises error correction to keep the code scannable.';
+    refresh();
+  });
+
+  // Downloads
+  $('dl-png').addEventListener('click', ()=> qrCode.download({ name: 'qr-code', extension: 'png' }));
+  $('dl-svg').addEventListener('click', ()=> qrCode.download({ name: 'qr-code', extension: 'svg' }));
+  $('dl-jpg').addEventListener('click', ()=> qrCode.download({ name: 'qr-code', extension: 'jpeg' }));
+
+  syncColorLabels();
+  refresh();
+})();
+</script>
+</body>
+</html>
